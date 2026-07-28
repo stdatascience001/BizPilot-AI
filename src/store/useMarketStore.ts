@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Stock, MarketIndex, NewsItem, SectorData } from '../types';
 import { api } from '../services/api';
 import type { MarketType } from '../services/api';
+import { getFearGreed } from '../services/cryptoApi';
 import { getMarketStatus } from '../utils/marketHours';
 import type { MarketStatus } from '../utils/marketHours';
 
@@ -14,6 +15,7 @@ interface MarketState {
   mostActive: Stock[];
   sectors: SectorData[];
   news: NewsItem[];
+  fearGreedIndex: number | null;
   isLoading: boolean;
   error: string | null;
   marketStatus: MarketStatus;
@@ -34,6 +36,7 @@ export const useMarketStore = create<MarketState>((set, get) => ({
   mostActive: [],
   sectors: [],
   news: [],
+  fearGreedIndex: null,
   isLoading: false,
   error: null,
   marketStatus: getMarketStatus(),
@@ -49,7 +52,20 @@ export const useMarketStore = create<MarketState>((set, get) => ({
         api.market.getSectors(currentMarketType),
         api.news.getLatestNews(currentMarketType),
       ]);
-      set({ indices, topGainers, topLosers, mostActive, sectors, news, isLoading: false, marketStatus: getMarketStatus() });
+
+      // For crypto: also fetch the standalone Fear & Greed index value for the store
+      let fearGreedIndex: number | null = null;
+      if (currentMarketType === 'crypto') {
+        const fng = await getFearGreed();
+        fearGreedIndex = fng.value;
+      }
+
+      set({
+        indices, topGainers, topLosers, mostActive, sectors, news,
+        fearGreedIndex,
+        isLoading: false,
+        marketStatus: getMarketStatus(),
+      });
     } catch (error) {
       set({ error: 'Failed to fetch market data', isLoading: false });
     }
@@ -59,9 +75,6 @@ export const useMarketStore = create<MarketState>((set, get) => ({
   },
   updateStockPrice: (symbol, newPrice) => {
     set((state) => {
-      // Only update prices when market is open or if it's crypto (always open)
-      if (state.marketType === 'stocks' && !state.marketStatus.isOpen) return {};
-
       const updateStock = (stock: Stock): Stock =>
         stock.symbol === symbol ? { ...stock, price: newPrice } : stock;
 
@@ -77,3 +90,4 @@ export const useMarketStore = create<MarketState>((set, get) => ({
     });
   },
 }));
+

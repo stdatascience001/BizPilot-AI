@@ -12,6 +12,7 @@ export interface Stock {
   yearHigh: number;
   yearLow: number;
   chartData?: ChartDataPoint[];
+  image?: string;
 }
 
 export interface ChartDataPoint {
@@ -38,6 +39,7 @@ export interface NewsItem {
   time: string;
   summary: string;
   relatedStocks: string[];
+  sentiment?: 'positive' | 'negative' | 'important' | null;
 }
 
 export interface MarketIndex {
@@ -48,6 +50,7 @@ export interface MarketIndex {
   change: number;
   changePercent: number;
   chartData?: ChartDataPoint[];
+  fearGreedClass?: string;
 }
 
 export interface SectorData {
@@ -55,3 +58,20 @@ export interface SectorData {
   value: number;
   color: string;
 }
+
+export interface CryptoProfile {
+  symbol: string;
+  name: string;
+  sector: string;
+  exchange: string;
+  description: string;
+  image: string;
+  website: string;
+  coinId: string | null;
+  marketCap?: number;
+  volume24h?: number;
+  circulatingSupply?: number;
+  allTimeHigh?: number;
+  allTimeLow?: number;
+}
+

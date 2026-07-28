@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useMarketStore } from '../store/useMarketStore';
 import { IndexCard } from '../components/dashboard/IndexCard';
 import { StockList } from '../components/dashboard/StockList';
 import { MarketOverviewChart } from '../components/dashboard/MarketOverviewChart';
 import { SectorsChart } from '../components/dashboard/SectorsChart';
 import { Circle, Lock } from 'lucide-react';
+import { sendWebSocketMessage, globalSocket } from '../hooks/useWebSocket';
 
 export const Dashboard = () => {
   const {
@@ -28,6 +29,57 @@ export const Dashboard = () => {
     }, 1000);
     return () => clearInterval(interval);
   }, [tick, refreshMarketStatus]);
+
+  const symbolListStr = useMemo(() => {
+    const symbols = Array.from(new Set([
+      ...topGainers.map(s => s.symbol),
+      ...topLosers.map(s => s.symbol),
+      ...mostActive.map(s => s.symbol)
+    ]));
+    return JSON.stringify(symbols);
+  }, [topGainers, topLosers, mostActive]);
+
+  useEffect(() => {
+    if (isLoading) return;
+    const isCrypto = marketType === 'crypto';
+    const symbols = JSON.parse(symbolListStr);
+    
+    if (symbols.length === 0) return;
+
+    if (!isCrypto) {
+      const subscribeMsg = {
+        action: 'subscribe',
+        quotes: symbols,
+        trades: symbols,
+        bars: symbols,
+      };
+
+      // If socket is already open, send immediately
+      if (globalSocket?.readyState === WebSocket.OPEN) {
+        sendWebSocketMessage(subscribeMsg);
+      } else {
+        // Retry for a bit in case it's still connecting
+        const interval = setInterval(() => {
+          if (globalSocket?.readyState === WebSocket.OPEN) {
+            sendWebSocketMessage(subscribeMsg);
+            clearInterval(interval);
+          }
+        }, 500);
+        return () => clearInterval(interval);
+      }
+    }
+
+    return () => {
+      if (!isCrypto) {
+        sendWebSocketMessage({
+          action: 'unsubscribe',
+          quotes: symbols,
+          trades: symbols,
+          bars: symbols,
+        });
+      }
+    };
+  }, [isLoading, marketType, symbolListStr]);
 
   if (isLoading) {
     return (

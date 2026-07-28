@@ -94,7 +94,7 @@ export const MainLayout = () => {
               <div className="w-8 h-8 rounded-full bg-[var(--color-primary)] flex items-center justify-center text-white">
                 <User size={16} />
               </div>
-              <span className="text-sm font-medium hidden sm:block">John Doe</span>
+              <span className="text-sm font-medium hidden sm:block">Abhishek Chauhan</span>
             </div>
           </div>
         </header>
