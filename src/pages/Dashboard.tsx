@@ -1,15 +1,18 @@
 import { useEffect, useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useMarketStore } from '../store/useMarketStore';
 import { IndexCard } from '../components/dashboard/IndexCard';
 import { StockList } from '../components/dashboard/StockList';
 import { MarketOverviewChart } from '../components/dashboard/MarketOverviewChart';
 import { SectorsChart } from '../components/dashboard/SectorsChart';
+import { NewsWidget } from '../components/dashboard/NewsWidget';
 import { Circle, Lock } from 'lucide-react';
 import { sendWebSocketMessage, globalSocket } from '../hooks/useWebSocket';
 
 export const Dashboard = () => {
+  const navigate = useNavigate();
   const {
-    marketType, indices, topGainers, topLosers, mostActive, sectors,
+    marketType, indices, topGainers, topLosers, mostActive, sectors, news,
     fetchMarketData, isLoading, marketStatus, refreshMarketStatus,
   } = useMarketStore();
 
@@ -43,7 +46,7 @@ export const Dashboard = () => {
     if (isLoading) return;
     const isCrypto = marketType === 'crypto';
     const symbols = JSON.parse(symbolListStr);
-    
+
     if (symbols.length === 0) return;
 
     if (!isCrypto) {
@@ -150,15 +153,21 @@ export const Dashboard = () => {
       {/* ── Middle Row: Stock Lists ──────────────────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="h-80">
-          <StockList title="Top Gainers"  stocks={topGainers} isMarketOpen={isOpen} onViewAll={() => {}} />
+          <StockList title="Top Gainers" stocks={topGainers} isMarketOpen={isOpen} onViewAll={() => navigate('/explore/gainers')} />
         </div>
         <div className="h-80">
-          <StockList title="Top Losers"   stocks={topLosers}  isMarketOpen={isOpen} onViewAll={() => {}} />
+          <StockList title="Top Losers" stocks={topLosers} isMarketOpen={isOpen} onViewAll={() => navigate('/explore/losers')} />
         </div>
         <div className="h-80">
-          <StockList title={isCrypto ? "Trending Coins" : "Most Active"}  stocks={mostActive} isMarketOpen={isOpen} onViewAll={() => {}} />
+          <StockList title={isCrypto ? "Trending Coins" : "Most Active"} stocks={mostActive} isMarketOpen={isOpen} onViewAll={() => navigate('/explore/trending')} />
         </div>
       </div>
+
+
+      {/* ── News Widget ──────────────────────────────────────────────────────── */}
+      {news && news.length > 0 && (
+        <NewsWidget news={news} stocks={[...topGainers, ...topLosers, ...mostActive]} />
+      )}
 
       {/* ── Bottom Row: Charts ───────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[400px]">

@@ -40,6 +40,13 @@ async function fetchLivePrices(stocks: Stock[]): Promise<Stock[]> {
   return updated;
 }
 
+export interface PaginatedResponse<T> {
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
 export const api = {
   market: {
     getIndices: async (marketType: MarketType = 'stocks'): Promise<MarketIndex[]> => {
@@ -50,31 +57,64 @@ export const api = {
       return mockIndices;
     },
 
-    getTopGainers: async (marketType: MarketType = 'stocks'): Promise<Stock[]> => {
+    getTopGainers: async (marketType: MarketType = 'stocks', limit: number = 5): Promise<Stock[]> => {
       if (marketType === 'crypto') {
-        return cryptoFetch<Stock[]>('/gainers', []);
+        const res = await cryptoFetch<PaginatedResponse<Stock>>(`/gainers?page=1&limit=${limit}`, { data: [], total: 0, page: 1, limit });
+        return res.data;
       }
       await delay(600);
-      const sorted = [...mockStocks].sort((a, b) => b.changePercent - a.changePercent).slice(0, 5);
+      const sorted = [...mockStocks].sort((a, b) => b.changePercent - a.changePercent).slice(0, limit);
       return fetchLivePrices(sorted);
     },
 
-    getTopLosers: async (marketType: MarketType = 'stocks'): Promise<Stock[]> => {
+    getTopLosers: async (marketType: MarketType = 'stocks', limit: number = 5): Promise<Stock[]> => {
       if (marketType === 'crypto') {
-        return cryptoFetch<Stock[]>('/losers', []);
+        const res = await cryptoFetch<PaginatedResponse<Stock>>(`/losers?page=1&limit=${limit}`, { data: [], total: 0, page: 1, limit });
+        return res.data;
       }
       await delay(600);
-      const sorted = [...mockStocks].sort((a, b) => a.changePercent - b.changePercent).slice(0, 5);
+      const sorted = [...mockStocks].sort((a, b) => a.changePercent - b.changePercent).slice(0, limit);
       return fetchLivePrices(sorted);
     },
 
-    getMostActive: async (marketType: MarketType = 'stocks'): Promise<Stock[]> => {
+    getMostActive: async (marketType: MarketType = 'stocks', limit: number = 5): Promise<Stock[]> => {
       if (marketType === 'crypto') {
-        return cryptoFetch<Stock[]>('/trending', []);
+        const res = await cryptoFetch<PaginatedResponse<Stock>>(`/trending?page=1&limit=${limit}`, { data: [], total: 0, page: 1, limit });
+        return res.data;
       }
       await delay(400);
-      const sorted = [...mockStocks].sort((a, b) => b.volume - a.volume).slice(0, 5);
+      const sorted = [...mockStocks].sort((a, b) => b.volume - a.volume).slice(0, limit);
       return fetchLivePrices(sorted);
+    },
+
+    getGainersPaginated: async (marketType: MarketType = 'stocks', page: number = 1, limit: number = 10): Promise<PaginatedResponse<Stock>> => {
+      if (marketType === 'crypto') {
+        return cryptoFetch<PaginatedResponse<Stock>>(`/gainers?page=${page}&limit=${limit}`, { data: [], total: 0, page, limit });
+      }
+      await delay(600);
+      const sorted = [...mockStocks].sort((a, b) => b.changePercent - a.changePercent);
+      const data = sorted.slice((page - 1) * limit, page * limit);
+      return { data: await fetchLivePrices(data), total: sorted.length, page, limit };
+    },
+
+    getLosersPaginated: async (marketType: MarketType = 'stocks', page: number = 1, limit: number = 10): Promise<PaginatedResponse<Stock>> => {
+      if (marketType === 'crypto') {
+        return cryptoFetch<PaginatedResponse<Stock>>(`/losers?page=${page}&limit=${limit}`, { data: [], total: 0, page, limit });
+      }
+      await delay(600);
+      const sorted = [...mockStocks].sort((a, b) => a.changePercent - b.changePercent);
+      const data = sorted.slice((page - 1) * limit, page * limit);
+      return { data: await fetchLivePrices(data), total: sorted.length, page, limit };
+    },
+
+    getMostActivePaginated: async (marketType: MarketType = 'stocks', page: number = 1, limit: number = 10): Promise<PaginatedResponse<Stock>> => {
+      if (marketType === 'crypto') {
+        return cryptoFetch<PaginatedResponse<Stock>>(`/trending?page=${page}&limit=${limit}`, { data: [], total: 0, page, limit });
+      }
+      await delay(400);
+      const sorted = [...mockStocks].sort((a, b) => b.volume - a.volume);
+      const data = sorted.slice((page - 1) * limit, page * limit);
+      return { data: await fetchLivePrices(data), total: sorted.length, page, limit };
     },
 
     getSectors: async (marketType: MarketType = 'stocks'): Promise<SectorData[]> => {

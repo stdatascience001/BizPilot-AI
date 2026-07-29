@@ -141,8 +141,8 @@ export const IndexCard: React.FC<IndexCardProps> = ({ index, isMarketOpen = true
 
       {/* Bottom Section */}
       <div className="flex justify-between items-end z-10 w-full mt-2 gap-2">
-        <div className="flex flex-col min-w-0">
-          <div className="text-2xl sm:text-3xl font-extrabold text-[var(--text-color)] tracking-tight font-mono truncate">
+        <div className="flex flex-col min-w-0 shrink">
+          <div className="text-xl sm:text-2xl lg:text-xl xl:text-2xl 2xl:text-3xl font-extrabold text-[var(--text-color)] tracking-tighter font-mono truncate">
             {index.valueText ? index.valueText.split(' ')[0] : index.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
           
@@ -178,7 +178,7 @@ export const IndexCard: React.FC<IndexCardProps> = ({ index, isMarketOpen = true
         
         {/* Chart Section */}
         <div className={`transition-all duration-300 opacity-90 group-hover:opacity-100 shrink-0 ${!isMarketOpen ? 'opacity-40' : ''} ${
-          meta.chartType === 'gauge' ? 'w-28 h-16 flex items-center justify-center' : 'h-14 w-32'
+          meta.chartType === 'gauge' ? 'w-24 h-16 flex items-center justify-center' : 'h-12 w-20 sm:w-24'
         }`}>
           {renderChart()}
         </div>

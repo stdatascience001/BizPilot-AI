@@ -1,16 +1,16 @@
 import type { Stock, PortfolioItem, NewsItem, MarketIndex, SectorData } from '../types';
 
 // Deterministic "seeded" sparkline points so charts don't flicker on re-render
-const SP500_CHART = [5402,5415,5408,5421,5430,5418,5427,5435,5422,5440,5438,5429,5445,5451,5443,5448,5455,5460,5458,5434].map((price,i)=>({time:i.toString(),price}));
-const NASDAQ_CHART = [17620,17640,17615,17660,17680,17655,17672,17695,17670,17710,17698,17685,17715,17730,17720,17725,17740,17755,17748,17690].map((price,i)=>({time:i.toString(),price}));
-const DOW_CHART   = [39320,39295,39310,39280,39260,39275,39255,39240,39265,39230,39245,39260,39235,39220,39240,39225,39210,39235,39220,39247].map((price,i)=>({time:i.toString(),price}));
-const VIX_CHART   = [13.0,12.95,12.88,12.80,12.75,12.82,12.70,12.65,12.72,12.60,12.55,12.62,12.50,12.48,12.52,12.45,12.42,12.47,12.44,12.45].map((price,i)=>({time:i.toString(),price}));
+const SP500_CHART = [5402, 5415, 5408, 5421, 5430, 5418, 5427, 5435, 5422, 5440, 5438, 5429, 5445, 5451, 5443, 5448, 5455, 5460, 5458, 5434].map((price, i) => ({ time: i.toString(), price }));
+const NASDAQ_CHART = [17620, 17640, 17615, 17660, 17680, 17655, 17672, 17695, 17670, 17710, 17698, 17685, 17715, 17730, 17720, 17725, 17740, 17755, 17748, 17690].map((price, i) => ({ time: i.toString(), price }));
+const DOW_CHART = [39320, 39295, 39310, 39280, 39260, 39275, 39255, 39240, 39265, 39230, 39245, 39260, 39235, 39220, 39240, 39225, 39210, 39235, 39220, 39247].map((price, i) => ({ time: i.toString(), price }));
+const VIX_CHART = [13.0, 12.95, 12.88, 12.80, 12.75, 12.82, 12.70, 12.65, 12.72, 12.60, 12.55, 12.62, 12.50, 12.48, 12.52, 12.45, 12.42, 12.47, 12.44, 12.45].map((price, i) => ({ time: i.toString(), price }));
 
 export const mockIndices: MarketIndex[] = [
-  { symbol: '^GSPC', name: 'S&P 500',   price: 5434.25,  change: 29.47,   changePercent: 0.53,  chartData: SP500_CHART },
-  { symbol: '^IXIC', name: 'NASDAQ',    price: 17689.66, change: 98.35,   changePercent: 0.56,  chartData: NASDAQ_CHART },
-  { symbol: '^DJI',  name: 'DOW JONES', price: 39247.01, change: -123.45, changePercent: -0.31, chartData: DOW_CHART },
-  { symbol: '^VIX',  name: 'VIX',       price: 12.45,    change: -0.67,   changePercent: -5.11, chartData: VIX_CHART },
+  { symbol: '^GSPC', name: 'S&P 500', price: 5434.25, change: 29.47, changePercent: 0.53, chartData: SP500_CHART },
+  { symbol: '^IXIC', name: 'NASDAQ', price: 17689.66, change: 98.35, changePercent: 0.56, chartData: NASDAQ_CHART },
+  { symbol: '^DJI', name: 'DOW JONES', price: 39247.01, change: -123.45, changePercent: -0.31, chartData: DOW_CHART },
+  { symbol: '^VIX', name: 'VIX', price: 12.45, change: -0.67, changePercent: -5.11, chartData: VIX_CHART },
 ];
 
 export const mockStocks: Stock[] = [

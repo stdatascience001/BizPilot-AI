@@ -4,9 +4,10 @@ import { Area, AreaChart, ResponsiveContainer, YAxis, XAxis, Tooltip, CartesianG
 
 interface MarketOverviewChartProps {
   data: { time: string; price: number }[];
+  isMarketOpen?: boolean;
 }
 
-export const MarketOverviewChart: React.FC<MarketOverviewChartProps> = ({ data }) => {
+export const MarketOverviewChart: React.FC<MarketOverviewChartProps> = ({ data, isMarketOpen = true }) => {
   const [timeframe, setTimeframe] = useState('1D');
   const timeframes = ['1D', '5D', '1M', '6M', 'YTD', '1Y', '5Y', 'All'];
 

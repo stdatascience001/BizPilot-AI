@@ -44,21 +44,18 @@ export const useMarketStore = create<MarketState>((set, get) => ({
     set({ isLoading: true, error: null });
     const currentMarketType = get().marketType;
     try {
-      const [indices, topGainers, topLosers, mostActive, sectors, news] = await Promise.all([
+      const [indices, topGainers, topLosers, mostActive, sectors, news, fngData] = await Promise.all([
         api.market.getIndices(currentMarketType),
         api.market.getTopGainers(currentMarketType),
         api.market.getTopLosers(currentMarketType),
         api.market.getMostActive(currentMarketType),
         api.market.getSectors(currentMarketType),
         api.news.getLatestNews(currentMarketType),
+        currentMarketType === 'crypto' ? getFearGreed() : Promise.resolve(null),
       ]);
 
-      // For crypto: also fetch the standalone Fear & Greed index value for the store
-      let fearGreedIndex: number | null = null;
-      if (currentMarketType === 'crypto') {
-        const fng = await getFearGreed();
-        fearGreedIndex = fng.value;
-      }
+      // For crypto: extract the standalone Fear & Greed index value for the store
+      const fearGreedIndex = fngData ? fngData.value : null;
 
       set({
         indices, topGainers, topLosers, mostActive, sectors, news,

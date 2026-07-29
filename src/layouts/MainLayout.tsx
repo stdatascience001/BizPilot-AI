@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet, NavLink } from 'react-router-dom';
-import { Search, Bell, Settings, LayoutDashboard, LineChart, Star, Briefcase, Newspaper, User, Bitcoin } from 'lucide-react';
+import { Search, Bell, LayoutDashboard, LineChart, Star, Briefcase, Newspaper, User, Bitcoin } from 'lucide-react';
 import { useMarketStore } from '../store/useMarketStore';
 import { useThemeStore } from '../store/useThemeStore';
 
@@ -41,18 +41,18 @@ export const MainLayout = () => {
             <Briefcase size={18} />
             <span>Portfolio</span>
           </NavLink>
-          <a href="#" className="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--border-color)] transition-colors font-medium">
+          <NavLink to="/news" className={({ isActive }) => `flex items-center space-x-3 px-3 py-2.5 rounded-lg font-medium transition-colors ${isActive ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--text-secondary)] hover:bg-[var(--border-color)]'}`}>
             <Newspaper size={18} />
             <span>News</span>
-          </a>
-          <a href="#" className="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--border-color)] transition-colors font-medium mt-8">
+          </NavLink>
+          {/* <a href="#" className="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--border-color)] transition-colors font-medium mt-8">
             <Bell size={18} />
             <span>Alerts</span>
-          </a>
-          <a href="#" className="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--border-color)] transition-colors font-medium">
+          </a> */}
+          {/* <a href="#" className="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--border-color)] transition-colors font-medium">
             <Settings size={18} />
             <span>Settings</span>
-          </a>
+          </a> */}
         </nav>
       </aside>
 
