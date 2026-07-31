@@ -4,6 +4,7 @@ import { api } from '../services/api';
 import { useMarketStore } from '../store/useMarketStore';
 import type { Stock } from '../types';
 import { ChevronLeft } from 'lucide-react';
+import { GlobalLoader } from '../components/ui/GlobalLoader';
 
 const getAvatarColor = (str: string) => {
   let hash = 0;
@@ -85,7 +86,7 @@ export const MarketExplore = () => {
 
         <div className="flex-1">
           {isLoading ? (
-             <div className="p-12 text-center font-medium text-[var(--text-secondary)]">Loading {title}...</div>
+             <div className="py-24 relative"><GlobalLoader message={`Loading ${title}...`} /></div>
           ) : stocks.length === 0 ? (
              <div className="p-12 text-center font-medium text-[var(--text-secondary)]">No data available</div>
           ) : (

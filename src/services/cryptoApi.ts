@@ -28,7 +28,7 @@ export interface FearGreedData {
  */
 export async function getCryptoHistory(
   symbol: string,
-  days: number,
+  days: number | 'max',
 ): Promise<CryptoOHLCBar[]> {
   try {
     const res = await fetch(

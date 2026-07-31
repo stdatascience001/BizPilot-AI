@@ -13,9 +13,10 @@ export interface CandlestickData {
 interface CandlestickChartProps {
   data: CandlestickData[];
   latestData: CandlestickData | null;
+  scale?: 'linear' | 'log';
 }
 
-export const CandlestickChart: React.FC<CandlestickChartProps> = ({ data, latestData }) => {
+export const CandlestickChart: React.FC<CandlestickChartProps> = ({ data, latestData, scale = 'linear' }) => {
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
@@ -42,6 +43,7 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({ data, latest
         borderColor: 'rgba(51, 65, 85, 0.5)',
       },
       rightPriceScale: {
+        mode: scale === 'log' ? 1 : 0, // 0 = Normal, 1 = Logarithmic
         borderColor: 'rgba(51, 65, 85, 0.5)',
       },
       crosshair: {
@@ -92,7 +94,7 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({ data, latest
       window.removeEventListener('resize', handleResize);
       chart.remove();
     };
-  }, [data]);
+  }, [data, scale]);
 
   // Live bar updates
   useEffect(() => {

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { Stock, MarketIndex, NewsItem, SectorData } from '../types';
 import { api } from '../services/api';
 import type { MarketType } from '../services/api';
-import { getFearGreed } from '../services/cryptoApi';
+
 import { getMarketStatus } from '../utils/marketHours';
 import type { MarketStatus } from '../utils/marketHours';
 
@@ -44,18 +44,18 @@ export const useMarketStore = create<MarketState>((set, get) => ({
     set({ isLoading: true, error: null });
     const currentMarketType = get().marketType;
     try {
-      const [indices, topGainers, topLosers, mostActive, sectors, news, fngData] = await Promise.all([
+      const [indices, topGainers, topLosers, mostActive, sectors, news] = await Promise.all([
         api.market.getIndices(currentMarketType),
         api.market.getTopGainers(currentMarketType),
         api.market.getTopLosers(currentMarketType),
         api.market.getMostActive(currentMarketType),
         api.market.getSectors(currentMarketType),
         api.news.getLatestNews(currentMarketType),
-        currentMarketType === 'crypto' ? getFearGreed() : Promise.resolve(null),
       ]);
 
       // For crypto: extract the standalone Fear & Greed index value for the store
-      const fearGreedIndex = fngData ? fngData.value : null;
+      const fgiIndex = indices.find((idx: any) => idx.symbol === 'FGI');
+      const fearGreedIndex = fgiIndex ? fgiIndex.price : null;
 
       set({
         indices, topGainers, topLosers, mostActive, sectors, news,

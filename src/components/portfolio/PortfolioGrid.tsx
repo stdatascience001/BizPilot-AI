@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { Card } from '../ui/Card';
 import { cn } from '../../utils/cn';
+import { GlobalLoader } from '../ui/GlobalLoader';
 
 interface PortfolioRow {
   id: number;
@@ -39,7 +40,7 @@ export function PortfolioGrid() {
     }
   };
 
-  if (loading) return <div className="text-[var(--text-color)]">Loading portfolio...</div>;
+  if (loading) return <div className="h-64 relative"><GlobalLoader message="Loading portfolio..." /></div>;
 
   return (
     <Card className="p-6 overflow-hidden relative shadow-lg">

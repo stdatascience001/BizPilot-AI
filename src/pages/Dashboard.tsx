@@ -6,6 +6,7 @@ import { StockList } from '../components/dashboard/StockList';
 import { MarketOverviewChart } from '../components/dashboard/MarketOverviewChart';
 import { SectorsChart } from '../components/dashboard/SectorsChart';
 import { NewsWidget } from '../components/dashboard/NewsWidget';
+import { GlobalLoader } from '../components/ui/GlobalLoader';
 import { Circle, Lock } from 'lucide-react';
 import { sendWebSocketMessage, globalSocket } from '../hooks/useWebSocket';
 
@@ -86,8 +87,8 @@ export const Dashboard = () => {
 
   if (isLoading) {
     return (
-      <div className="p-8 flex items-center justify-center text-[var(--text-secondary)]">
-        Loading dashboard…
+      <div className="h-[60vh] relative">
+        <GlobalLoader message="Loading dashboard..." />
       </div>
     );
   }

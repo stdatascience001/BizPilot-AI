@@ -7,6 +7,8 @@ import { getCryptoHistory, getCryptoProfile, isCryptoSymbol } from '../services/
 import type { CryptoProfile } from '../types';
 import { ExternalLink } from 'lucide-react';
 import { sendWebSocketMessage, globalSocket } from '../hooks/useWebSocket';
+import { useMarketStore } from '../store/useMarketStore';
+import { GlobalLoader } from '../components/ui/GlobalLoader';
 
 // ─── Stock (Alpaca) types ─────────────────────────────────────────────────────
 interface StockProfileData {
@@ -39,14 +41,15 @@ const STOCK_TIMEFRAMES: { label: TfKey; interval: string; daysBack: number; limi
 ];
 
 // CoinGecko OHLC 'days' param per label
-const CRYPTO_TIMEFRAMES: { label: TfKey; days: number }[] = [
-  { label: '1D',  days: 1   },
-  { label: '1W',  days: 7   },
-  { label: '1M',  days: 30  },
-  { label: '3M',  days: 90  },
-  { label: '6M',  days: 180 },
-  { label: '1Y',  days: 365 },
-  { label: '3Y',  days: 1095 },
+type CryptoTfKey = '24H' | '7D' | '30D' | '90D' | '12M' | 'YTD' | 'ALL';
+const CRYPTO_TIMEFRAMES: { label: CryptoTfKey; days: number | 'max' }[] = [
+  { label: '24H', days: 1   },
+  { label: '7D',  days: 7   },
+  { label: '30D', days: 30  },
+  { label: '90D', days: 90  },
+  { label: '12M', days: 365 },
+  { label: 'YTD', days: 180 },
+  { label: 'ALL', days: 'max' },
 ];
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
@@ -66,14 +69,16 @@ function fmtLarge(n: number): string {
 
 export const StockDetails: React.FC = () => {
   const { symbol } = useParams<{ symbol: string }>();
-  const isCrypto = isCryptoSymbol(symbol ?? '');
+  const { marketType } = useMarketStore();
+  const isCrypto = marketType === 'crypto' || isCryptoSymbol(symbol ?? '');
 
   // ── Shared state ────────────────────────────────────────────────────────────
   const [history,      setHistory]      = useState<any[]>([]);
   const [latestBar,    setLatestBar]    = useState<any>(null);
   const [loading,      setLoading]      = useState(true);
   const [currentPrice, setCurrentPrice] = useState<number | null>(null);
-  const [activeTf,     setActiveTf]     = useState<TfKey>('1D');
+  const [activeTf,     setActiveTf]     = useState<string>(isCrypto ? '24H' : '1D');
+  const [scale,        setScale]        = useState<'linear' | 'log'>('linear');
 
   // ── Stock-specific state ────────────────────────────────────────────────────
   const [stockProfile, setStockProfile] = useState<StockProfileData | null>(null);
@@ -215,8 +220,6 @@ export const StockDetails: React.FC = () => {
   const displaySector  = isCrypto ? 'Cryptocurrency' : (stockProfile?.sector ?? '—');
   const displayExchange = isCrypto ? 'Decentralised' : (stockProfile?.exchange ?? '—');
 
-  const timeframes = isCrypto ? CRYPTO_TIMEFRAMES : STOCK_TIMEFRAMES;
-
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
 
@@ -260,39 +263,90 @@ export const StockDetails: React.FC = () => {
 
       {/* ── Chart card ────────────────────────────────────────────────────── */}
       <Card className="overflow-hidden">
+        {/* Chart header for Crypto (like Reference Images) */}
+        {isCrypto && (
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center px-6 py-4 border-b border-[var(--border-color)] gap-4">
+            <div>
+              <h2 className="text-xl font-bold">{symbol?.toUpperCase()} Price Chart</h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1 bg-[var(--bg-secondary)] rounded-md p-1 border border-[var(--border-color)]">
+                {CRYPTO_TIMEFRAMES.map(tf => (
+                  <button
+                    key={tf.label}
+                    onClick={() => setActiveTf(tf.label)}
+                    className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors ${
+                      activeTf === tf.label
+                        ? 'bg-[var(--color-primary)] text-white shadow-sm'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-color)]'
+                    }`}
+                  >
+                    {tf.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2 text-xs font-semibold">
+                <span className="text-[var(--text-secondary)] ml-2">Scale</span>
+                <div className="flex items-center gap-1 bg-[var(--bg-secondary)] rounded-md p-1 border border-[var(--border-color)]">
+                  <button
+                    onClick={() => setScale('linear')}
+                    className={`px-2 py-1 rounded transition-colors ${scale === 'linear' ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-color)]'}`}
+                  >
+                    Linear
+                  </button>
+                  <button
+                    onClick={() => setScale('log')}
+                    className={`px-2 py-1 rounded transition-colors ${scale === 'log' ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-color)]'}`}
+                  >
+                    Log
+                  </button>
+                </div>
+                <span className="text-[var(--text-secondary)] ml-2">Currency</span>
+                <div className="flex items-center bg-[var(--bg-secondary)] rounded-md p-1 border border-[var(--border-color)]">
+                  <button className="px-2 py-1 rounded text-xs transition-colors bg-[var(--color-primary)] text-white">USD</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Chart area */}
         <div className="h-[420px] relative">
           {loading ? (
-            <div className="flex items-center justify-center h-full text-[var(--text-secondary)] text-sm animate-pulse">
-              Loading chart data…
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-[var(--bg-primary)]/50 backdrop-blur-sm">
+              <GlobalLoader message="Loading chart data..." />
             </div>
-          ) : history.length > 0 ? (
-            <CandlestickChart data={history} latestData={latestBar} />
-          ) : (
+          ) : null}
+          
+          {history.length > 0 ? (
+            <CandlestickChart data={history} latestData={latestBar} scale={scale} />
+          ) : !loading ? (
             <div className="flex items-center justify-center h-full text-[var(--text-secondary)]">
               No historical data available for {symbol}.
             </div>
-          )}
+          ) : null}
         </div>
 
-        {/* ── Timeframe selector ─────────────────────────────────────────── */}
-        <div className="flex items-center justify-center gap-1 px-4 py-3 border-t border-[var(--border-color)]">
-          {timeframes.map(tf => (
-            <button
-              key={tf.label}
-              onClick={() => setActiveTf(tf.label)}
-              className={`
-                px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-150
-                ${activeTf === tf.label
-                  ? 'bg-primary text-white shadow-md shadow-primary/30'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--border-color)] hover:text-[var(--text-color)]'
-                }
-              `}
-            >
-              {tf.label}
-            </button>
-          ))}
-        </div>
+        {/* ── Timeframe selector (for stocks only) ─────────────────────────────────────────── */}
+        {!isCrypto && (
+          <div className="flex items-center justify-center gap-1 px-4 py-3 border-t border-[var(--border-color)]">
+            {STOCK_TIMEFRAMES.map(tf => (
+              <button
+                key={tf.label}
+                onClick={() => setActiveTf(tf.label)}
+                className={`
+                  px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-150
+                  ${activeTf === tf.label
+                    ? 'bg-primary text-white shadow-md shadow-primary/30'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--border-color)] hover:text-[var(--text-color)]'
+                  }
+                `}
+              >
+                {tf.label}
+              </button>
+            ))}
+          </div>
+        )}
       </Card>
 
       {/* ── Info cards ────────────────────────────────────────────────────── */}

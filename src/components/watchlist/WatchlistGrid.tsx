@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { Card } from '../ui/Card';
+import { GlobalLoader } from '../ui/GlobalLoader';
 
 interface WatchlistRow {
   id: number;
@@ -35,7 +36,7 @@ export function WatchlistGrid() {
     }
   };
 
-  if (loading) return <div className="text-[var(--text-color)]">Loading watchlist...</div>;
+  if (loading) return <div className="h-64 relative"><GlobalLoader message="Loading watchlist..." /></div>;
 
   return (
     <Card className="p-6 overflow-hidden relative shadow-lg">
