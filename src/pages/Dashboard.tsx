@@ -13,8 +13,9 @@ import { sendWebSocketMessage, globalSocket } from '../hooks/useWebSocket';
 export const Dashboard = () => {
   const navigate = useNavigate();
   const {
-    marketType, indices, topGainers, topLosers, mostActive, sectors, news,
+    marketType, indices, topGainers, topLosers, mostActive, news,
     fetchMarketData, isLoading, marketStatus, refreshMarketStatus,
+    overviewChartData, sectorPerformance, chartTimeframe, isChartLoading, fetchChartData
   } = useMarketStore();
 
   // Countdown timer that ticks every second
@@ -22,7 +23,8 @@ export const Dashboard = () => {
 
   useEffect(() => {
     fetchMarketData();
-  }, [fetchMarketData]);
+    fetchChartData('1M');
+  }, [fetchMarketData, fetchChartData]);
 
   // Tick every second so the countdown updates; refresh store status every minute
   useEffect(() => {
@@ -96,7 +98,6 @@ export const Dashboard = () => {
   const isCrypto = marketType === 'crypto';
   const isOpen = isCrypto ? true : marketStatus.isOpen;
   const statusLabel = isCrypto ? 'Open 24/7' : marketStatus.statusLabel;
-  const sp500Data = indices.find(idx => idx.symbol === '^GSPC' || idx.symbol === 'TOTAL')?.chartData || [];
 
   return (
     <div className="max-w-[1600px] mx-auto space-y-6">
@@ -171,12 +172,18 @@ export const Dashboard = () => {
       )}
 
       {/* ── Bottom Row: Charts ───────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[400px]">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[450px]">
         <div className="lg:col-span-2 h-full min-h-0 relative">
-          <MarketOverviewChart data={sp500Data} isMarketOpen={isOpen} />
+          <MarketOverviewChart 
+            data={overviewChartData} 
+            isLoading={isChartLoading} 
+            timeframe={chartTimeframe}
+            onTimeframeChange={fetchChartData}
+            marketType={marketType}
+          />
         </div>
         <div className="h-full min-h-0 relative">
-          <SectorsChart data={sectors} />
+          <SectorsChart data={sectorPerformance} marketType={marketType} />
         </div>
       </div>
     </div>
