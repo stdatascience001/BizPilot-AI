@@ -148,6 +148,6 @@ npm run dev
 
 ---
 
-<div align="center">
+<!-- <div align="center">
   <p>Built with ❤️ for the open-source community.</p>
-</div>
+</div> -->
