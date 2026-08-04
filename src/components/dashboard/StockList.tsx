@@ -21,7 +21,7 @@ const getAvatarColor = (str: string) => {
   return `hsl(${hue}, 65%, 45%)`;
 };
 
-export const StockList: React.FC<StockListProps> = ({ title, stocks, onViewAll }) => {
+export const StockList: React.FC<StockListProps> = React.memo(({ title, stocks, onViewAll }) => {
   return (
     <Card className="flex flex-col bg-[var(--bg-secondary)] border-[var(--border-color)] overflow-hidden h-full group">
       <div className="flex justify-between items-center p-4">
@@ -96,4 +96,4 @@ export const StockList: React.FC<StockListProps> = ({ title, stocks, onViewAll }
       </div>
     </Card>
   );
-};
+});

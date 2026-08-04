@@ -37,7 +37,7 @@ const getCardMeta = (symbol: string, value: number) => {
   }
 };
 
-export const IndexCard: React.FC<IndexCardProps> = ({ index, isMarketOpen = true }) => {
+export const IndexCard: React.FC<IndexCardProps> = React.memo(({ index, isMarketOpen = true }) => {
   const isPositive = index.change >= 0;
   const color = isPositive ? 'var(--color-success)' : 'var(--color-danger)';
   const gradientId = `gradient-${index.symbol}`;
@@ -185,4 +185,4 @@ export const IndexCard: React.FC<IndexCardProps> = ({ index, isMarketOpen = true
       </div>
     </Card>
   );
-};
+});

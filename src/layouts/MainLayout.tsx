@@ -29,14 +29,14 @@ export const MainLayout = () => {
             <LayoutDashboard size={18} />
             <span>Dashboard</span>
           </NavLink>
-          <a href="#" className="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--border-color)] transition-colors font-medium">
+          {/* <a href="#" className="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--border-color)] transition-colors font-medium">
             <LineChart size={18} />
             <span>Market</span>
-          </a>
-          <NavLink to="/watchlist" className={({ isActive }) => `flex items-center space-x-3 px-3 py-2.5 rounded-lg font-medium transition-colors ${isActive ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--text-secondary)] hover:bg-[var(--border-color)]'}`}>
+          </a> */}
+          {/* <NavLink to="/watchlist" className={({ isActive }) => `flex items-center space-x-3 px-3 py-2.5 rounded-lg font-medium transition-colors ${isActive ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--text-secondary)] hover:bg-[var(--border-color)]'}`}>
             <Star size={18} />
             <span>Watchlist</span>
-          </NavLink>
+          </NavLink> */}
           <NavLink to="/portfolio" className={({ isActive }) => `flex items-center space-x-3 px-3 py-2.5 rounded-lg font-medium transition-colors ${isActive ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--text-secondary)] hover:bg-[var(--border-color)]'}`}>
             <Briefcase size={18} />
             <span>Portfolio</span>

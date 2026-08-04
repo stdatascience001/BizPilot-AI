@@ -18,6 +18,7 @@ const useWebSocket = (url: string = getWebSocketUrl()) => {
   const updateStockPrice   = useMarketStore((state) => state.updateStockPrice);
   const refreshMarketStatus = useMarketStore((state) => state.refreshMarketStatus);
   const socketRef          = useRef<WebSocket | null>(null);
+  const reconnectTimeout   = useRef<number | null>(null);
 
   // Refresh market status every minute so the store stays current
   useEffect(() => {
@@ -57,7 +58,7 @@ const useWebSocket = (url: string = getWebSocketUrl()) => {
 
       socket.onclose = () => {
         console.log("Disconnected from FastAPI WebSocket. Reconnecting in 3s...");
-        setTimeout(connect, 3000);
+        reconnectTimeout.current = window.setTimeout(connect, 3000);
       };
 
       socket.onerror = (error) => {
@@ -71,6 +72,9 @@ const useWebSocket = (url: string = getWebSocketUrl()) => {
     connect();
 
     return () => {
+      if (reconnectTimeout.current) {
+        window.clearTimeout(reconnectTimeout.current);
+      }
       if (socketRef.current) {
         socketRef.current.onclose = null; // Prevent reconnection on unmount
         socketRef.current.close();

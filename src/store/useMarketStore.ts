@@ -111,17 +111,45 @@ export const useMarketStore = create<MarketState>((set, get) => ({
 
   updateStockPrice: (symbol, newPrice) => {
     set((state) => {
-      const updateStock = (stock: Stock): Stock =>
-        stock.symbol === symbol ? { ...stock, price: newPrice } : stock;
+      const updateStockArray = (arr: Stock[]) => {
+        const index = arr.findIndex((s) => s.symbol === symbol);
+        if (index === -1) return arr;
+        if (arr[index].price === newPrice) return arr;
 
-      const updateIndex = (index: MarketIndex): MarketIndex =>
-        index.symbol === symbol ? { ...index, price: newPrice } : index;
+        const newArr = [...arr];
+        newArr[index] = { ...newArr[index], price: newPrice };
+        return newArr;
+      };
+
+      const updateIndexArray = (arr: MarketIndex[]) => {
+        const index = arr.findIndex((s) => s.symbol === symbol);
+        if (index === -1) return arr;
+        if (arr[index].price === newPrice) return arr;
+
+        const newArr = [...arr];
+        newArr[index] = { ...newArr[index], price: newPrice };
+        return newArr;
+      };
+
+      const newGainers = updateStockArray(state.topGainers);
+      const newLosers = updateStockArray(state.topLosers);
+      const newActive = updateStockArray(state.mostActive);
+      const newIndices = updateIndexArray(state.indices);
+
+      if (
+        newGainers === state.topGainers &&
+        newLosers === state.topLosers &&
+        newActive === state.mostActive &&
+        newIndices === state.indices
+      ) {
+        return state;
+      }
 
       return {
-        topGainers: state.topGainers.map(updateStock),
-        topLosers:  state.topLosers.map(updateStock),
-        mostActive: state.mostActive.map(updateStock),
-        indices:    state.indices.map(updateIndex),
+        topGainers: newGainers,
+        topLosers: newLosers,
+        mostActive: newActive,
+        indices: newIndices,
       };
     });
   },

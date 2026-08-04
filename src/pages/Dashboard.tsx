@@ -18,23 +18,20 @@ export const Dashboard = () => {
     overviewChartData, sectorPerformance, chartTimeframe, isChartLoading, fetchChartData
   } = useMarketStore();
 
-  // Countdown timer that ticks every second
-  const [tick, setTick] = useState(0);
+  // Remove tick state, we don't need to re-render every second
 
   useEffect(() => {
     fetchMarketData();
     fetchChartData('1M');
   }, [fetchMarketData, fetchChartData]);
 
-  // Tick every second so the countdown updates; refresh store status every minute
+  // Refresh store status every minute
   useEffect(() => {
     const interval = setInterval(() => {
-      setTick((t) => t + 1);
-      // Every 60 ticks (~1 minute) re-evaluate market open/close state
-      if (tick > 0 && tick % 60 === 0) refreshMarketStatus();
-    }, 1000);
+      refreshMarketStatus();
+    }, 60000);
     return () => clearInterval(interval);
-  }, [tick, refreshMarketStatus]);
+  }, [refreshMarketStatus]);
 
   const symbolListStr = useMemo(() => {
     const symbols = Array.from(new Set([

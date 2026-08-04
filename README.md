@@ -1,75 +1,153 @@
-# React + TypeScript + Vite
+<div align="center">
+  <img src="../assets/logo.png" alt="MarketFlow Logo" width="150" height="150" />
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+  <h1>MarketFlow Frontend</h1>
+  <p><strong>Real-Time Financial Market Intelligence Dashboard - Client</strong></p>
 
-Currently, two official plugins are available:
+  <p>
+    <a href="https://github.com/your-org/marketflow-frontend/releases"><img src="https://img.shields.io/badge/version-0.1.0-blue.svg?style=for-the-badge" alt="Version"/></a>
+    <img src="https://img.shields.io/badge/React-19.x-61DAFB.svg?style=for-the-badge&logo=react&logoColor=black" alt="React"/>
+    <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6.svg?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"/>
+  </p>
+</div>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## 📸 Project Preview
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+> [!NOTE]  
+> MarketFlow provides an ultra-low latency interface for tracking market movements, news, and portfolio analytics in real time.
 
-## Expanding the ESLint configuration
+<details>
+<summary><b>Click to expand Project Screenshots</b></summary>
+<br>
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| 🖥️ Dashboard View | 📱 Mobile View | 📊 Asset Detail View |
+|:---:|:---:|:---:|
+| <img src="../assets/dashboard.png" alt="Dashboard" width="100%"/> | <img src="../assets/mobile.png" alt="Mobile" width="100%"/> | <img src="https://via.placeholder.com/600x350?text=Asset+Details" alt="Detail" width="100%"/> |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+</details>
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 📑 Table of Contents
 
+- [About the Project](#-about-the-project)
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [Architecture](#-architecture)
+- [Folder Structure](#-folder-structure)
+- [Getting Started](#-getting-started)
+- [Demo Video](#-demo-video)
+- [Screenshots](#-screenshots)
+
+---
+
+## 📖 About the Project
+
+The frontend client for **MarketFlow**, an enterprise-grade financial intelligence platform. Designed to deliver low-latency market data, breaking financial news, and advanced portfolio analytics through a blazing-fast, responsive UI.
+
+---
+
+## ✨ Features
+
+- **Dynamic Dashboards:** Real-time data visualization via Recharts & Lightweight Charts.
+- **Market Views:** Dedicated pages for Dashboard, News, Portfolio, Stock Details, and Watchlist.
+- **Modern Styling:** Built with Tailwind CSS v4 for a highly responsive, modern UI.
+- **Real-time Updates:** WebSocket integration streaming live price updates via Zustand store.
+
+---
+
+## 🛠️ Tech Stack
+
+| Category | Technology | Purpose |
+|:---|:---|:---|
+| **Frontend Framework** | React 19 | View layer rendering and component orchestration |
+| **Styling** | Tailwind CSS v4 | Utility-first CSS framework for rapid UI development |
+| **State Management** | Zustand | Global client state and WebSocket data buffering |
+| **Charting** | Lightweight Charts | High-performance financial charts (TradingView) |
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart TD
+    App[App.tsx] --> Router[React Router]
+    Router --> Layout[Main Layout]
+    Layout --> Dashboard[Dashboard Page]
+    Layout --> Portfolio[Portfolio Page]
+    Layout --> Watchlist[Watchlist Page]
+    Layout --> Details[Stock Details Page]
+    
+    Dashboard --> ZustandStore[(Zustand State)]
+    Portfolio --> ZustandStore
+    Watchlist --> ZustandStore
+    Details --> ZustandStore
+    
+    Dashboard -.->|Subscribes via globalSocket| WSClient[WebSocket Client]
+    WSClient -->|Updates Prices| ZustandStore
+    ZustandStore <--> APIClient[API Client]
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 📁 Folder Structure
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```text
+MarketFlow-frontend/
+├── public/                # Static assets
+├── src/
+│   ├── components/        # Reusable UI components
+│   ├── layouts/           # Application layouts
+│   ├── pages/             # Dashboard, News, Portfolio, etc.
+│   ├── routing/           # Route configuration
+│   ├── services/          # API & WS client configuration
+│   ├── store/             # Zustand stores
+│   ├── types/             # TypeScript interfaces/types
+│   └── utils/             # Helpers
+├── package.json           
+└── vite.config.ts         
 ```
+
+---
+
+## 🚀 Getting Started
+
+### Local Development
+
+**1. Install Dependencies:**
+```bash
+npm install
+```
+
+**2. Start Development Server:**
+```bash
+npm run dev
+```
+
+> **Note:** Make sure the MarketFlow Backend is running to fetch live data and authenticate via WebSocket.
+
+---
+
+## 🎥 Demo Video
+
+[Watch the Full Screencast Video on Google Drive](#)
+
+---
+
+## 📸 Screenshots
+
+### Public Pages (Dashboard)
+
+<img src="../assets/dashboard.png" alt="Dashboard Overview" width="100%" />
+
+### Mobile View
+
+<img src="../assets/mobile.png" alt="Mobile Experience" width="100%" />
+
+---
+
+<div align="center">
+  <p>Built with ❤️ for the open-source community.</p>
+</div>

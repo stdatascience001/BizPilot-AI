@@ -7,7 +7,7 @@ interface SectorsChartProps {
   marketType: 'stocks' | 'crypto';
 }
 
-export const SectorsChart: React.FC<SectorsChartProps> = ({ data, marketType }) => {
+export const SectorsChart: React.FC<SectorsChartProps> = React.memo(({ data, marketType }) => {
   const isCrypto = marketType === 'crypto';
   
   const renderSparkline = (dataPoints: number[] = [], isPositive: boolean) => {
@@ -109,4 +109,4 @@ export const SectorsChart: React.FC<SectorsChartProps> = ({ data, marketType }) 
       </div>
     </Card>
   );
-};
+});
