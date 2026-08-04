@@ -73,21 +73,21 @@ The frontend client for **MarketFlow**, an enterprise-grade financial intelligen
 
 ```mermaid
 flowchart TD
-    App[App.tsx] --> Router[React Router]
-    Router --> Layout[Main Layout]
-    Layout --> Dashboard[Dashboard Page]
-    Layout --> Portfolio[Portfolio Page]
-    Layout --> Watchlist[Watchlist Page]
-    Layout --> Details[Stock Details Page]
+    App["App.tsx"] --> Router["React Router"]
+    Router --> Layout["Main Layout"]
+    Layout --> Dashboard["Dashboard Page"]
+    Layout --> Portfolio["Portfolio Page"]
+    Layout --> Watchlist["Watchlist Page"]
+    Layout --> Details["Stock Details Page"]
     
-    Dashboard --> ZustandStore[(Zustand State)]
+    Dashboard --> ZustandStore[("Zustand State")]
     Portfolio --> ZustandStore
     Watchlist --> ZustandStore
     Details --> ZustandStore
     
-    Dashboard -.->|Subscribes via globalSocket| WSClient[WebSocket Client]
+    Dashboard -.->|Subscribes via globalSocket| WSClient["WebSocket Client"]
     WSClient -->|Updates Prices| ZustandStore
-    ZustandStore <--> APIClient[API Client]
+    ZustandStore <--> APIClient["API Client"]
 ```
 
 ---
@@ -140,11 +140,9 @@ npm run dev
 
 ### Public Pages (Dashboard)
 
-<img src="../assets/dashboard.png" alt="Dashboard Overview" width="100%" />
+<img src="src/assets/stock.png" alt="Dashboard Overview" width="100%" />
+<img src="src/assets/crypto.png" alt="Dashboard Overview" width="100%" />
 
-### Mobile View
-
-<img src="../assets/mobile.png" alt="Mobile Experience" width="100%" />
 
 ---
 
