@@ -130,9 +130,11 @@ npm run dev
 
 ---
 
-## 🎥 Demo Video
+## 🎥 Demo Video stock market
+[https://drive.google.com/file/d/1eIPQgv9g_m-FfjnHOMBqDMhqDX0lnFot/view?usp=sharing]
 
-[Watch the Full Screencast Video on Google Drive](#)
+## 🎥 Demo Video crypto market
+[https://drive.google.com/file/d/1129D71xsQ7H-xifuoc-zx9bS4_PU4-Vv/view?usp=sharing]
 
 ---
 
