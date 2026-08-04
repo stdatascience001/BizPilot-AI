@@ -22,9 +22,9 @@
 <summary><b>Click to expand Project Screenshots</b></summary>
 <br>
 
-| 🖥️ Dashboard View | 📱 Mobile View | 📊 Asset Detail View |
+| 🖥️ Dashboard View |
 |:---:|:---:|:---:|
-| <img src="../assets/dashboard.png" alt="Dashboard" width="100%"/> | <img src="../assets/mobile.png" alt="Mobile" width="100%"/> | <img src="https://via.placeholder.com/600x350?text=Asset+Details" alt="Detail" width="100%"/> |
+| <img src="src/assets/stock.png" alt="Dashboard Overview" width="100% |
 
 </details>
 
